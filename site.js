@@ -125,7 +125,8 @@
       map.behaviors.disable("scrollZoom"); // колесо прокручивает страницу
       if (matchMedia("(pointer: coarse)").matches) map.behaviors.disable("drag"); // на телефоне карту двигают двумя пальцами
       map.controls.add("zoomControl", { size: "small", position: { right: 14, top: 14 } });
-      const paw = $(".paw"), L = ym.templateLayoutFactory.createClass('<div class="mk"><i></i><i></i><b>' + (paw ? paw.outerHTML : "") + "</b><span><strong>Ветеринар на связи</strong>Красноармейская, 13Б</span></div>");
+      const paw = '<svg class="paw" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><ellipse cx="4.6" cy="11" rx="2.1" ry="2.8" transform="rotate(-24 4.6 11)"/><ellipse cx="9" cy="5.8" rx="2.2" ry="3.1" transform="rotate(-7 9 5.8)"/><ellipse cx="15" cy="5.8" rx="2.2" ry="3.1" transform="rotate(7 15 5.8)"/><ellipse cx="19.4" cy="11" rx="2.1" ry="2.8" transform="rotate(24 19.4 11)"/><path d="M12 11.2c-3 0-6.3 3.7-6.3 6.6 0 2 1.400 3.200 3.100 3.200 1.300 0 2-.6 3.200-.6s1.900.6 3.200.6c1.700 0 3.100-1.200 3.100-3.200 0-2.900-3.300-6.600-6.300-6.600Z"/></svg>', // своя копия: на внутренних страницах лапки в тексте нет
+        L = ym.templateLayoutFactory.createClass('<div class="mk"><i></i><i></i><b>' + paw + "</b><span><strong>Ветеринар на связи</strong>Красноармейская, 13Б</span></div>");
       map.geoObjects.add(new ym.Placemark(HERE, { hintContent: "Раменское, ул. Красноармейская, 13Б" }, { iconLayout: L, iconShape: { type: "Circle", coordinates: [0, 0], radius: 26 } }));
       box.classList.add("on");
       if (!calm) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => map.setZoom(16, { duration: 1400 }), 250); } }, { threshold: 0.4 }).observe(mp);

@@ -189,7 +189,10 @@
     find.addEventListener("submit", (e) => { e.preventDefault(); run(true); });
     $$("[data-q]").forEach((b) => b.addEventListener("click", () => { q.value = b.dataset.q; run(true); }));
     q.value = new URLSearchParams(location.search).get("q") || "";
-    if (q.value) run(false);
+    if (q.value) {  // пришли с готовым запросом: сразу к результатам, а не к шапке
+      run(false);
+      if (!location.hash) requestAnimationFrame(() => find.scrollIntoView({ block: "start", behavior: "instant" }));
+    }
   }
 
   // Просьба о звонке. Контракт действующего сайта: POST /send.php, JSON {name, phone, message, website}

@@ -93,7 +93,7 @@
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, out);
         gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
       };
-      let clock = -2.4, last = 0, run = false; // первые 2,4 с на экране силуэт логотипа, хвост ждёт
+      let clock = 0, last = 0, run = false;
       const tick = (now) => { if (!seen || gl.isContextLost()) { run = false; return; } clock += Math.min(0.05, (now - last) / 1000); last = now; draw(Math.max(0, clock)); requestAnimationFrame(tick); };
       wake = () => { if (!run) { run = true; last = performance.now(); requestAnimationFrame(tick); } };
       cv.addEventListener("webglcontextlost", () => { cv.remove(); img.style.visibility = ""; });

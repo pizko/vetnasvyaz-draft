@@ -9,7 +9,7 @@
     const W = 1536, H = 1024, cv = document.createElement("canvas"), dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = Math.min(W, Math.round(box.clientWidth * dpr)); cv.height = Math.round(cv.width * H / W);
     cv.setAttribute("aria-hidden", "true");
-    const gl = cv.getContext("webgl", { alpha: false, antialias: true });
+    const gl = cv.getContext("webgl", { antialias: true });
     if (!gl) return;
     const prog = (v, f) => {
       const p = gl.createProgram();
@@ -63,7 +63,7 @@ void main(){vec2 S=vec2(1536.,1024.);float g=texture2D(m2,p/S).r;float hide=text
     const us = {}, uh = {};
     ["rot", "paw", "ear", "knob", "lid"].forEach((n) => { us[n] = U(scene, n); });
     ["paw", "fade"].forEach((n) => { uh[n] = U(sheet, n); });
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
     const T = 10, ease = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
     const key = (t, K) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const a = K[i], b = K[i + 1]; return a[1] + (b[1] - a[1]) * ease(a[0], b[0], t); };
     const blink = (t, at) => { const d = t - at; return d < 0 || d > 0.34 ? 0 : d < 0.12 ? ease(0, 0.12, d) : 1 - ease(0.17, 0.34, d); };

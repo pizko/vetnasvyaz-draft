@@ -14,7 +14,7 @@
     const p = gl.createProgram();
     [[gl.VERTEX_SHADER, "attribute vec2 a;varying vec2 p;void main(){p=vec2(a.x*768.+768.,512.-a.y*512.);gl_Position=vec4(a,0.,1.);}"],
     [gl.FRAGMENT_SHADER, "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" + `
-varying vec2 p;uniform sampler2D img,m1,m2;uniform vec4 rot,look;uniform vec2 lid;uniform float jaw,time,ear;
+varying vec2 p;uniform sampler2D img,m1,m2;uniform vec4 rot,look;uniform vec2 lid;uniform float time,ear;
 const vec2 S=vec2(1536.,1024.);
 vec2 turn(vec2 q,vec2 c,float a){vec2 d=q-c;float s=sin(a),k=cos(a);return vec2(k*d.x+s*d.y,k*d.y-s*d.x)+c;}
 vec2 gaze(vec2 q,vec2 c,vec2 r,vec2 by){vec2 d=(q-c)/r;return -by*max(0.,1.-dot(d,d));}
@@ -35,15 +35,13 @@ void main(){vec2 uv=p/S;vec3 a=texture2D(m1,uv).rgb,b=texture2D(m2,uv).rgb;vec2 
   float side=p.x<775.?(p.x-485.)/290.:(1055.-p.x)/280.,hold=smoothstep(0.,.45,side)*(1.-.75*smoothstep(.7,1.,side));
   float wave=sin(p.x*.021-time)+.5*sin(p.x*.034+p.y*.012-time*2.);
   q.y+=b.r*hold*3.4*wave;
-  float jx=(1.-smoothstep(14.,34.,abs(q.x-961.)))*off;
-  q.y+=jaw*jx*smoothstep(381.,396.,q.y)*(1.-smoothstep(-15.,-2.,q.y-418.-(961.-q.x)*.18));
-  vec2 g=q+gaze(q,vec2(616.,231.5),vec2(15.,10.),look.xy)+gaze(q,vec2(697.,221.),vec2(8.,10.5),look.xy*vec2(.55,1.))
-    +gaze(q,vec2(919.,330.7),vec2(10.5,10.5),look.zw)+gaze(q,vec2(976.6,323.8),vec2(12.5,11.5),look.zw);
+  vec2 g=q+gaze(q,vec2(614.,234.),vec2(16.,10.),look.xy-vec2(1.8,0.))+gaze(q,vec2(697.,225.6),vec2(9.,10.),look.xy*vec2(.5,1.)+vec2(1.,0.))
+    +gaze(q,vec2(918.,337.),vec2(11.,8.),look.zw)+gaze(q,vec2(977.5,330.6),vec2(13.,9.),look.zw);
   vec3 col=texture2D(img,g/S).rgb;
-  col=eye(col,q,vec2(616.,231.5),vec2(18.,12.),.15,vec2(0.,25.),lid.x*off,vec3(.20,.12,.07));
-  col=eye(col,q,vec2(697.,221.),vec2(9.,12.5),.05,vec2(0.,26.),lid.x*off,vec3(.20,.12,.07));
-  col=eye(col,q,vec2(976.6,323.8),vec2(14.,13.),.0,vec2(0.,25.),lid.y*off,vec3(.16,.14,.13));
-  col=eye(col,q,vec2(919.,330.7),vec2(12.,12.),.0,vec2(0.,25.),lid.y*off,vec3(.16,.14,.13));
+  col=eye(col,q,vec2(614.,234.),vec2(18.5,12.),.12,vec2(0.,23.),lid.x*off,vec3(.20,.12,.07));
+  col=eye(col,q,vec2(697.,225.6),vec2(10.5,11.5),-.05,vec2(0.,23.),lid.x*off,vec3(.20,.12,.07));
+  col=eye(col,q,vec2(977.5,330.6),vec2(15.,10.5),-.16,vec2(0.,20.),lid.y*off,vec3(.16,.14,.13));
+  col=eye(col,q,vec2(918.,337.),vec2(12.5,9.5),.22,vec2(0.,20.),lid.y*off,vec3(.16,.14,.13));
   col*=1.+b.g*hold*.035*cos(p.x*.021-time);
   gl_FragColor=vec4(col,1.);}`]].forEach(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); });
     gl.linkProgram(p);
@@ -56,25 +54,25 @@ void main(){vec2 uv=p/S;vec3 a=texture2D(m1,uv).rgb,b=texture2D(m2,uv).rgb;vec2 
     } catch (e) { return; }
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const at = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    const U = {}; ["rot", "lid", "look", "jaw", "time", "ear"].forEach((n) => { U[n] = gl.getUniformLocation(p, n); });
+    const U = {}; ["rot", "lid", "look", "time", "ear"].forEach((n) => { U[n] = gl.getUniformLocation(p, n); });
     const T = 12, tau = Math.PI * 2, ease = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
     const key = (t, K) => { let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const a = K[i], b = K[i + 1]; return a[1] + (b[1] - a[1]) * ease(a[0], b[0], t); };
     const blink = (t, a) => { const d = t - a; return d < 0 || d > 0.34 ? 0 : d < 0.12 ? ease(0, 0.12, d) : 1 - ease(0.17, 0.34, d); };
+    const slow = (t, a) => { const d = t - a; return d < 0 || d > 1.1 ? 0 : d < 0.4 ? ease(0, 0.4, d) : 1 - ease(0.6, 1.1, d); };
     const draw = (t) => {
       const c = t % T, w = (n) => Math.sin(tau * c / T * n);
-      // читают строку за строкой; с 6 до 8,4 с переглядываются, кошка ахает
+      // читают строку за строкой; с 6 до 8,4 с по-доброму переглядываются
       const meet = ease(6, 6.4, c) * (1 - ease(8, 8.4, c)), line = (c % 1.5) / 1.5;
       const scan = (ease(0, 0.12, line) * (ease(0.2, 0.27, line) + ease(0.45, 0.52, line) + ease(0.68, 0.75, line)) / 3) * (1 - ease(0.93, 1, line)) * 2 - 1;
-      const start = ease(0, 0.4, c) * (1 - ease(T - 0.3, T, c)), x = scan * start * (1 - meet), down = 0.5 * start * (1 - meet);
-      const gasp = key(c, [[0, 0], [0.7, 8], [6.3, 8], [6.6, 0], [7, 5], [7.3, 0], [7.7, 5], [8, 1], [8.7, 8], [11.2, 8], [T, 0]]);
-      const dog = 0.012 * x + key(c, [[0, 0], [3, 0.012], [6, 0], [6.6, 0.045], [8, 0.045], [8.8, 0], [T, 0]]);
-      const cat = 0.01 * x + key(c, [[0, 0], [2.5, 0.015], [6, 0], [6.6, -0.05], [7, -0.035], [7.4, -0.052], [8, -0.045], [8.8, 0], [T, 0]]);
+      const start = ease(0, 0.4, c) * (1 - ease(T - 0.3, T, c)), x = scan * start * (1 - meet), down = 0.35 * start * (1 - meet);
+      const dog = 0.012 * x + key(c, [[0, 0], [3, 0.012], [6, 0], [6.8, 0.03], [8, 0.03], [8.8, 0], [T, 0]]);
+      const cat = 0.01 * x + key(c, [[0, 0], [2.5, 0.015], [6, 0], [6.8, -0.03], [8, -0.03], [8.8, 0], [T, 0]]);
       const wag = 0.085 * w(15) * (0.3 + 0.7 * ease(6, 6.8, c) * (1 - ease(9.4, 10.6, c)));
       gl.viewport(0, 0, cv.width, cv.height);
       gl.uniform4f(U.rot, dog, cat, wag, 0.075 * w(3) + 0.035 * w(7));
-      gl.uniform4f(U.look, 3.6 * x + 3.5 * meet, down - 0.8 * meet, 3 * x - 3.8 * meet, down - 1.4 * meet);
-      gl.uniform2f(U.lid, Math.max(blink(c, 2.9), blink(c, 5.85), blink(c, 10.2)), Math.max(blink(c, 1.45), blink(c, 4.4), blink(c, 8.5), blink(c, 8.95)));
-      gl.uniform1f(U.jaw, gasp); gl.uniform1f(U.time, tau * c / T * 4); gl.uniform1f(U.ear, Math.max(blink(c, 3.6), blink(c, 3.95), blink(c, 9.8)));
+      gl.uniform4f(U.look, 2.4 * x + 2.2 * meet, down - 0.3 * meet, 2.2 * x - 2.4 * meet, down - 0.4 * meet);
+      gl.uniform2f(U.lid, Math.max(blink(c, 2.9), slow(c, 7.5), blink(c, 10.2)), Math.max(blink(c, 1.45), blink(c, 4.4), slow(c, 6.9), blink(c, 9.4)));
+      gl.uniform1f(U.time, tau * c / T * 4); gl.uniform1f(U.ear, Math.max(blink(c, 3.6), blink(c, 3.95), blink(c, 9.8)));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
     draw(0); box.append(cv);

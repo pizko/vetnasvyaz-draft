@@ -62,13 +62,14 @@ gl_FragColor=vec4(col,1.);}`;
     const at = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
     const U = {}; Object.keys(first).forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
     gl.viewport(0, 0, cv.width, cv.height);
-    const draw = (t) => { const o = def.frame(t % T, h); for (const k in o) gl["uniform" + o[k].length + "fv"](U[k], o[k]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-    draw(0); box.append(cv);
+    const draw = (t) => { const o = def.frame(t % T, h); for (const k in o) gl["uniform" + o[k].length + "fv"](U[k], o[k]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (over) over(t % T, h); };
+    let over; draw(0); box.append(cv);
+    if (def.over) { over = def.over(box); over(0, h); }  // слой поверх блока, может выходить за его край
     if (box.dataset.t) { box.seek = draw; return; }
     let clock = 0, last = 0, run = false, seen = false;
     const tick = (now) => { if (!seen || gl.isContextLost()) { run = false; return; } clock += Math.min(0.05, (now - last) / 1000); last = now; draw(clock); requestAnimationFrame(tick); };
     const wake = () => { if (seen && !run) { run = true; last = performance.now(); requestAnimationFrame(tick); } };
-    cv.addEventListener("webglcontextlost", () => cv.remove());
+    cv.addEventListener("webglcontextlost", () => { cv.remove(); box.querySelectorAll("svg").forEach((x) => x.remove()); });
     if (window.IntersectionObserver) new IntersectionObserver((x) => { seen = x[0].isIntersecting; wake(); }, { threshold: 0.1 }).observe(box); else { seen = true; wake(); }
   }).catch(() => {});
 };

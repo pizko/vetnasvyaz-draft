@@ -37,7 +37,7 @@ vec3 eye(vec3 col,vec2 q,vec2 c,vec2 r,float tilt,vec2 up,float k,vec3 line){
 float star(vec2 p,vec2 c,float r,float a){if(r<1.)return 0.;vec2 d=abs(turn(p,c,a)-c);float l=length(d);
   return clamp(max(max(0.,1.-d.x/r)*(1.-smoothstep(.4,1.+r*.09*(1.-d.x/r),d.y)),max(0.,1.-d.y/r)*(1.-smoothstep(.4,1.+r*.09*(1.-d.y/r),d.x)))+.8*exp(-l*l/(r*r*.03)),0.,1.);}
 ${def.glsl || ""}
-void main(){vec2 uv=p/S,q=p;${maps.map((m, i) => `vec3 ${"abcd"[i]}=texture2D(${m},uv).rgb;`).join("")}
+void main(){vec2 uv=p/S,q=p;${maps.map((m, i) => `vec3 ${"abcd"[i] || "z" + i}=texture2D(${m},uv).rgb;`).join("")}
 ${def.warp}
 vec2 g=q${eyes.filter((o) => o.look).map((o) => `+gaze(q,${v2(o.c)},${v2(o.r)}*.85,${o.look})`).join("")};
 vec3 col=texture2D(img,g/S).rgb;
@@ -69,7 +69,7 @@ gl_FragColor=vec4(col,1.);}`;
     let clock = 0, last = 0, run = false, seen = false;
     const tick = (now) => { if (!seen || gl.isContextLost()) { run = false; return; } clock += Math.min(0.05, (now - last) / 1000); last = now; draw(clock); requestAnimationFrame(tick); };
     const wake = () => { if (seen && !run) { run = true; last = performance.now(); requestAnimationFrame(tick); } };
-    cv.addEventListener("webglcontextlost", () => { cv.remove(); box.querySelectorAll("svg").forEach((x) => x.remove()); });
+    cv.addEventListener("webglcontextlost", () => { cv.remove(); box.querySelectorAll("svg,.fly").forEach((x) => x.remove()); });
     if (window.IntersectionObserver) new IntersectionObserver((x) => { seen = x[0].isIntersecting; wake(); }, { threshold: 0.1 }).observe(box); else { seen = true; wake(); }
   }).catch(() => {});
 };
